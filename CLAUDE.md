@@ -5,9 +5,10 @@
      Keep this file under ~200 lines (official guidance) — Claude loads it every session.
      See the guide at docs/workflow-guide.html for full documentation. -->
 
-**Project:** claude-code-my-workflow
+**Project:** Macroeconomics / monetary economics research — writing, revising and refereeing papers, plus Beamer talks
 **Institution:** Chongqing University
 **Branch:** main
+**Primary use:** papers first (write → review → revise → respond to referees), then slides for paper presentations
 
 ---
 
@@ -125,12 +126,12 @@ Enforced by `/commit` (halts + asks for override) **and** — once you run `./sc
 
 ## Skills Quick Reference
 
-The full table of all skills lives in [README.md](README.md#skills-claudeskills). Most-used, by workflow:
+The full table of all skills lives in [README.md](README.md#skills-claudeskills). Most-used here, by workflow:
 
-- **Slides / teaching:** `/create-lecture` `/compile-latex` `/deploy` `/qa-quarto` `/slide-excellence` `/syllabus` `/teach-from-paper` `/scaffold-exercises`
 - **Papers / review:** `/review-paper` (`--peer`) `/seven-pass-review` `/respond-to-referees` `/verify-claims` `/proofread` `/humanize` `/submission-disclosures`
-- **Data / reproducibility:** `/data-analysis` `/simulation-study` `/audit-reproducibility` `/diagnose` `/replication-package` `/capture-environment` `/power-analysis` `/disclosure-check`
 - **Research / writing:** `/interview-me` `/lit-review` `/research-ideation` `/preregister` `/grant-proposal` `/data-management-plan`
+- **Data / reproducibility:** `/data-analysis` `/simulation-study` `/audit-reproducibility` `/diagnose` `/replication-package` `/capture-environment` `/power-analysis` `/disclosure-check`
+- **Slides / talks:** `/create-lecture` `/compile-latex` `/deploy` `/qa-quarto` `/slide-excellence` `/teach-from-paper`
 - **Verification / rigor:** `/vaccinate` `/challenge` `/oracle-review` `/adjudicate-review` `/differential-audit` `/blast-radius` `/verify-artifact` `/credible-claims` `/deep-audit`
 - **Meta / workflow:** `/commit` `/learn` `/new-skill` `/checkpoint` `/context-status` `/deep-audit` `/coauthor-brief` `/triage-inbox` `/issues`
 
@@ -158,6 +159,8 @@ Stata (`/stata-replication`), R packages (`/r-package-check`), TikZ (`/extract-t
 
 ## Current Project State
 
-| Lecture | Beamer | Quarto | Key Content |
+| Paper / Talk | Manuscript | Slides | Status |
 | --- | --- | --- | --- |
-| HelloWorld | `HelloWorld.tex` | `HelloWorld.qmd` | Minimal deck to verify setup |
+| HelloWorld (setup check) | — | `Slides/HelloWorld.tex` · `Quarto/HelloWorld.qmd` | verified 2026-12-11 |
+
+*(When a paper starts: one row per paper — manuscript path, slides path, and a claims passport at `quality_reports/passports/<paper-slug>.yaml`, from `templates/passport-template.yaml`.)*

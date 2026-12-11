@@ -5,8 +5,8 @@
      Keep this file under ~200 lines (official guidance) — Claude loads it every session.
      See the guide at docs/workflow-guide.html for full documentation. -->
 
-**Project:** [YOUR PROJECT NAME]
-**Institution:** [YOUR INSTITUTION]
+**Project:** claude-code-my-workflow
+**Institution:** Chongqing University
 **Branch:** main
 
 ---
@@ -62,7 +62,7 @@ Nothing clears work until it has a row in [`quality_reports/qualification/LEDGER
 ## Folder Structure
 
 ```
-[YOUR-PROJECT]/
+claude-code-my-workflow/
 ├── CLAUDE.MD                    # This file
 ├── .claude/                     # Rules, skills, agents, hooks
 ├── Bibliography_base.bib        # Centralized bibliography
@@ -85,6 +85,8 @@ Nothing clears work until it has a row in [`quality_reports/qualification/LEDGER
 
 ```bash
 # LaTeX (3-pass, XeLaTeX only)
+# Windows note: in Git Bash use the Windows list form — TEXINPUTS="../Preambles;"
+# BIBINPUTS="..;" — MSYS converts POSIX colon lists and drops the default search path.
 cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
 BIBINPUTS=..:$BIBINPUTS bibtex file
 TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
@@ -136,24 +138,21 @@ Stata (`/stata-replication`), R packages (`/r-package-check`), TikZ (`/extract-t
 
 ---
 
-<!-- CUSTOMIZE: Replace placeholder rows ([your-env], [.your-class]) with your own.
-     Delete the rows marked "(example — delete)" once you've added yours. -->
+<!-- CUSTOMIZE: Replace placeholder rows ([your-env], [.your-class]) with your own. -->
 
 ## Beamer Custom Environments
 
 | Environment | Effect | Use Case |
 | --- | --- | --- |
 | `[your-env]` | [Description] | [When to use] |
-| `keybox` | Gold background box | Key points *(example — delete)* |
-| `definitionbox[Title]` | Blue-bordered titled box | Formal definitions *(example — delete)* |
 
 ## Quarto CSS Classes
 
 | Class | Effect | Use Case |
 | --- | --- | --- |
 | `[.your-class]` | [Description] | [When to use] |
-| `.smaller` | 85% font | Dense content *(example — delete)* |
-| `.positive` | Green bold | Good annotations *(example — delete)* |
+| `.smaller` | 85% font | Dense content |
+| `.positive` | Green bold | Good annotations |
 
 ---
 
@@ -161,5 +160,4 @@ Stata (`/stata-replication`), R packages (`/r-package-check`), TikZ (`/extract-t
 
 | Lecture | Beamer | Quarto | Key Content |
 | --- | --- | --- | --- |
-| HelloWorld *(sample — delete when ready)* | `HelloWorld.tex` | `HelloWorld.qmd` | Minimal deck to verify setup |
-| 1: [Topic] | `Lecture01_Topic.tex` | `Lecture1_Topic.qmd` | [Brief description] |
+| HelloWorld | `HelloWorld.tex` | `HelloWorld.qmd` | Minimal deck to verify setup |

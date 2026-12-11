@@ -70,6 +70,12 @@ class HostMechanisms(unittest.TestCase):
         self.assertIn(b"EncodingWarning", r.stderr)
 
     @_winsim.needs_getencoding
+    @unittest.skipIf(sys.platform == "win32",
+                 "POSIX pipes decode in the calling thread, so the cp1252 read raises and "
+                 "the child exits non-zero; Windows subprocess decodes in a reader thread, "
+                 "which swallows the UnicodeDecodeError and leaves the exit code 0 — the "
+                 "nonzero-exit expectation pins POSIX thread semantics, not a mechanism "
+                 "this host has")
     def test_a_patched_getencoding_decides_subprocess_text(self):
         # Through _winsim.in_code_page, where the code-page cases patch it; this probe
         # once forced PYTHONUTF8=0 while two of them patched in UTF-8 mode (#171 F3).
@@ -102,7 +108,8 @@ class HostMechanisms(unittest.TestCase):
                                cwd=SUITE, capture_output=True, env=_clean(), timeout=300)
         out = r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
         for case in cases:
-            self.assertRegex(out, rf"(?m)^{case.rsplit('.', 1)[1]} \(.*\) \.\.\. (FAIL|ERROR)$", out)
+            # \r?: the child suite's verdict lines end \r\n under a Windows pipe.
+            self.assertRegex(out, rf"(?m)^{case.rsplit('.', 1)[1]} \(.*\) \.\.\. (FAIL|ERROR)\r?$", out)
         # ...and for the reason each pins: Á (C3 81) has no cp1252 reading, ã comes back as Ã£.
         self.assertIn("UnicodeDecodeError", out)
         self.assertIn("lembrete_sessÃ£o.py", out)
@@ -161,9 +168,15 @@ class GateRunner(unittest.TestCase):
                                        env=_clean()).stdout.decode().strip()
             seen = {}
 
+            # _winsim.fsub rewrites C:\ paths onto the POSIX root — a simulation for
+            # POSIX hosts. On a real Windows host git IS Windows git: call it directly,
+            # and the GIT_DIR/GIT_INDEX_FILE scrub the gate owes the probe is exercised
+            # for real.
+            sub = subprocess if sys.platform == "win32" else _winsim.fsub
+
             class Probe(unittest.TestCase):
                 def test_ls_files_in_process(self):
-                    r = _winsim.fsub.run(["git", "-C", fixture, "ls-files", "-z"], capture_output=True)
+                    r = sub.run(["git", "-C", fixture, "ls-files", "-z"], capture_output=True)
                     seen["listed"] = r.stdout.decode("utf-8").split("\0")[:-1]
                     seen["exec_path"] = os.environ.get("GIT_EXEC_PATH")
 

@@ -50,6 +50,14 @@ def clean_env(home, **extra):
     env = {k: v for k, v in os.environ.items()
            if k not in _SCRUB and (not k.startswith("GIT_") or k == "GIT_EXEC_PATH")}
     env["HOME"] = home
+    if sys.platform == "win32":
+        # Path.home() on Windows resolves through USERPROFILE, not HOME — without
+        # these, hook state (e.g. claim-reconcile's throttle, pre-compact's saved
+        # state) lands in the developer's real ~/.claude, mid-test rmtree(home) then
+        # clears nothing, and stale real-machine state decides the assertions.
+        env["USERPROFILE"] = home
+        drive, rest = os.path.splitdrive(home)
+        env["HOMEDRIVE"], env["HOMEPATH"] = drive or "C:", rest or "\\"
     env.update(extra)
     return env
 
@@ -519,6 +527,11 @@ class SessionHandoffStdin(_Tmp):
         self.assertEqual(fire("session-handoff.py", start, env)[0], "")
 
 
+@unittest.skipIf(sys.platform == "win32",
+                 "the fake gh is an extensionless POSIX shell script; on Windows "
+                 "shutil.which honours PATHEXT but CreateProcess resolves the hook's "
+                 "bare `gh` call straight to the real gh.exe, so the fixture cannot "
+                 "shadow the real CLI and the case would pin nothing")
 class OpenIssuesGhOutput(_Tmp):
     """nonguard-hooks-stdin-silent (open-issues): `gh api` output was decoded with the
     locale code page; one title holding ” made the whole list disappear on Windows."""

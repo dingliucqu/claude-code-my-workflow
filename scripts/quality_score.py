@@ -281,12 +281,19 @@ class IssueDetector:
             # parse("scripts\R\01_load.R") is an invalid '\R' escape, so every valid
             # script auto-failed; and a name like `y", text="1");#.R` parsed "1" instead
             # of the file (a broken script scored 100) or ran code of its choosing.
+            # The child gets NO locale vars: one R cannot set (MSYS exports
+            # LC_CTYPE=C.UTF-8, which R for Windows rejects with "Setting LC_CTYPE
+            # failed") falls back to the ANSI code page and mangles a non-ASCII path
+            # before file() runs — a valid ação.R then auto-fails the gate.
+            renv = {k: v for k, v in os.environ.items()
+                    if k not in ("LC_ALL", "LC_CTYPE", "LANG")}
             result = subprocess.run(
                 ['Rscript', '-e', 'invisible(parse(file = commandArgs(trailingOnly = TRUE)[1]))',
                  str(filepath)],
                 capture_output=True,
                 text=True,
-                timeout=limit
+                timeout=limit,
+                env=renv
             )
             if result.returncode != 0:
                 return False, result.stderr

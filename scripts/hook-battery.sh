@@ -143,7 +143,9 @@ trap 'rm -rf "$TMP"' EXIT INT TERM
 # and '[ ]', '.', '*', '^' or a trailing '$' in the pattern were regex syntax,
 # so '/c/Users/dev/proj[1]' was never rewritten. sed stays, not python: sed is
 # an MSYS program, so MSYS does not convert the POSIX paths in its arguments.
+ON_WINDOWS=""   # set under Git Bash / MSYS (cygpath exists only there)
 if command -v cygpath >/dev/null 2>&1; then
+    ON_WINDOWS=1
     _re()  { printf '%s' "$1" | sed -e 's/[][\.*^$|]/\\&/g'; }   # literal pattern
     _rep() { printf '%s' "$1" | sed -e 's/[\&|]/\\&/g'; }        # literal replacement
     _TMP_RE="$(_re "$TMP")";   _TMP_NATIVE="$(_rep "$(cygpath -m "$TMP")")"
@@ -189,6 +191,13 @@ no() { FAIL=$((FAIL + 1)); FAILED+=("$1"); printf '  FAIL  %s\n        %s\n' "$1
 UNREACH=0; UNREACHED=()
 unreachable() { UNREACH=$((UNREACH + 1)); UNREACHED+=("${1%% *}"); printf '  UNREACHABLE  %s\n        %s\n' "$1" "$2"; }
 
+# The $FGH stand-ins answer a hook's bare `gh`/`ssh` subprocess call only where an
+# extensionless script shadows the real tool on PATH. Native Windows Python resolves
+# a bare name to the real .exe via CreateProcess — PATHEXT skips the extensionless
+# stand-in — so there the stand-in never runs, and a verdict drawn from its answers
+# or its call log pins nothing. Those cases are UNREACHABLE on Windows.
+GH_SHADOW_REASON="needs to shadow a bare gh/ssh call on PATH; native Windows Python resolves the real .exe for a bare name (PATHEXT skips the extensionless stand-in), so the stand-in never runs"
+
 OUT=""; RC=0
 fire() {  # fire <hook-file> <event-json> [VAR=VAL ...]  -> sets OUT, RC
     # The GIT_* strip is repeated here (it is already done process-wide) because
@@ -196,8 +205,18 @@ fire() {  # fire <hook-file> <event-json> [VAR=VAL ...]  -> sets OUT, RC
     # the directory it was ASKED about. `env` applies -u first and the
     # trailing VAR=VAL assignments second, so a case that wants one back gets it.
     local hook="$1" ev="$2"; shift 2
+    local extra=()
+    if [ -n "$ON_WINDOWS" ]; then
+        # Windows Python's Path.home() resolves USERPROFILE, not HOME: without the
+        # mirror, a case's HOME=$dir lands hook state in the developer's real
+        # ~/.claude, per-case homes stop isolating, and stale state decides cases.
+        local a
+        for a in "$@"; do
+            case "$a" in HOME=*) extra=("USERPROFILE=${a#HOME=}");; esac
+        done
+    fi
     OUT="$(env -u ALLOW_DIRTY_MERGE \
-           "${UNSET_GIT_ENV[@]}" "$@" python3 "$HOOKS/$hook" < "$(_ev "$ev")" 2>/dev/null)"
+           "${UNSET_GIT_ENV[@]}" "$@" ${extra[@]+"${extra[@]}"} python3 "$HOOKS/$hook" < "$(_ev "$ev")" 2>/dev/null)"
     RC=$?
 }
 verdict() {  # verdict <text> — hand a LOCALLY computed result to the expect_
@@ -523,7 +542,16 @@ esac
 echo "port 22"
 FAKESSH
 chmod +x "$FGH/gh" "$FGH/ssh"
-NOGH="$TMP/nogh"; mkdir -p "$NOGH"; ln -s "$(command -v python3)" "$NOGH/python3"
+NOGH="$TMP/nogh"; mkdir -p "$NOGH"
+if [ -n "$ON_WINDOWS" ]; then
+    # A stock Windows host refuses ln -s without Developer Mode; a shebang wrapper
+    # needs no privilege and resolves the same interpreter. /bin/bash, not env bash:
+    # this case runs with PATH=$NOGH, where env could not find a bash.
+    printf '#!/bin/bash\nexec "%s" "$@"\n' "$(command -v python3)" > "$NOGH/python3"
+    chmod +x "$NOGH/python3"
+else
+    ln -s "$(command -v python3)" "$NOGH/python3"
+fi
 
 python3 - "$TMP" <<'MKISSUES'
 import json, sys
@@ -562,6 +590,14 @@ print(h["additionalContext"])' 2>/dev/null || echo "unparseable"
 
 oi "$TMP/h-api.json" "$TMP/h-start.json" CLAUDE_ISSUES_AT_START=
 expect_silent "h1 off by default: nothing is listed unless CLAUDE_ISSUES_AT_START is set"
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "h2 turned on, an owner's open issue reaches the session as valid SessionStart JSON" "$GH_SHADOW_REASON"
+    unreachable "h3 an issue opened by someone outside the project is not listed" "$GH_SHADOW_REASON"
+    unreachable "h4 a pull request is not listed as an issue" "$GH_SHADOW_REASON"
+    unreachable "h5 invisible and direction-override characters are removed from titles" "$GH_SHADOW_REASON"
+    unreachable "h6 the list is labelled as data, not instructions" "$GH_SHADOW_REASON"
+    unreachable "h7 a long list is capped at 15, with the remainder counted" "$GH_SHADOW_REASON"
+else
 oi "$TMP/h-api.json" "$TMP/h-start.json"
 H2="$(ctx)"
 verdict "$H2"
@@ -577,6 +613,7 @@ expect_contains "h6 the list is labelled as data, not instructions" "issue text 
 oi "$TMP/h-many.json" "$TMP/h-start.json"
 verdict "$(ctx | tail -n 1)"
 expect_contains "h7 a long list is capped at 15, with the remainder counted" "... and 5 more"
+fi
 oi "$TMP/h-api.json" "$TMP/h-start.json" FAKE_GH_RC=1
 expect_silent "h8 a failing gh call says nothing"
 fire open-issues.py "$TMP/h-start.json" PATH="$NOGH" CLAUDE_CODE_ENTRYPOINT= CLAUDE_ISSUES_AT_START=1
@@ -585,10 +622,18 @@ oi "$TMP/h-api.json" "$TMP/h-start.json" CLAUDE_CODE_ENTRYPOINT=sdk-cli
 expect_silent "h10 a headless run (claude -p / SDK) is never handed the list"
 oi "$TMP/h-api.json" "$TMP/h-resume.json"
 expect_silent "h11 a resumed session keeps the context it has"
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "h12 when no open issue is by the owner or a collaborator, nothing is said" "$GH_SHADOW_REASON"
+else
 oi "$TMP/h-none.json" "$TMP/h-start.json"
 expect_silent "h12 when no open issue is by the owner or a collaborator, nothing is said"
+fi
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "h13 a stalled GitHub call is abandoned (4 s cap) and says nothing" "$GH_SHADOW_REASON — a real gh with a decoy token fails fast, so the stall cap is never exercised"
+else
 oi "$TMP/h-api.json" "$TMP/h-start.json" FAKE_GH_SLEEP=8
 expect_silent "h13 a stalled GitHub call is abandoned (4 s cap) and says nothing"
+fi
 
 # ── (i) scripts/file-issue.py — the route issue-guard points to ─────────────
 # The guard only moves the create here; this is where the check happens. The
@@ -621,6 +666,13 @@ fi_run() {  # fi_run <log> [VAR=VAL ...] -- <args...>   -> sets OUT (stdout+stde
 fi_rc() { echo "exit=$RC created=$(grep -c '^ARGS issue create' "$1")"; }
 TITLE="Standard errors in Table 3 disagree with the log"
 
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "i1 a closed look-alike stops the create (exit 3, nothing created)" "$GH_SHADOW_REASON"
+    unreachable "i2 the candidate is shown with its state, for review" "$GH_SHADOW_REASON"
+    unreachable "i3 several searches run, each over open AND closed issues" "$GH_SHADOW_REASON"
+    unreachable "i4 once the candidate is reviewed (--checked 31), the issue is created and the body records it" "$GH_SHADOW_REASON"
+    unreachable "i5 a candidate not in --checked still stops the create" "$GH_SHADOW_REASON"
+else
 fi_run "$TMP/i1.log" FAKE_GH_MATCH=standard FAKE_GH_HITS="$TMP/i-one.json" -- \
        --title "$TITLE" --body-file "$TMP/i-body.md"
 I1="$OUT"
@@ -638,9 +690,16 @@ fi_run "$TMP/i5.log" FAKE_GH_MATCH=standard FAKE_GH_HITS="$TMP/i-two.json" -- \
        --title "$TITLE" --body-file "$TMP/i-body.md" --checked 31
 verdict "$(fi_rc "$TMP/i5.log")"
 expect_contains "i5 a candidate not in --checked still stops the create" "exit=3 created=0"
+fi
 fi_run "$TMP/i6.log" FAKE_GH_LIST_RC=1 -- --title "$TITLE" --body-file "$TMP/i-body.md"
 verdict "$(fi_rc "$TMP/i6.log")"
 expect_contains "i6 a search that cannot run fails CLOSED (exit 2, nothing created)" "exit=2 created=0"
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "i7 CONTROL: with no look-alike, the issue is created and says no candidates were found" "$GH_SHADOW_REASON"
+    unreachable "i8 --dry-run creates nothing" "$GH_SHADOW_REASON"
+    unreachable "i9 a --search term is searched but never written into the public issue body" "$GH_SHADOW_REASON"
+    unreachable "i10 the temp file holding the body is removed after the create" "$GH_SHADOW_REASON"
+else
 fi_run "$TMP/i7.log" -- --title "$TITLE" --body-file "$TMP/i-body.md"
 verdict "$(fi_rc "$TMP/i7.log") recorded=$(grep -c 'no candidates found' "$TMP/i7.log")"
 expect_contains "i7 CONTROL: with no look-alike, the issue is created and says no candidates were found" "exit=0 created=1 recorded=1"
@@ -657,6 +716,7 @@ verdict "exit=$RC leaked=$(sed -n '/^BODY-START/,$p' "$TMP/i9.log" | grep -c 'un
 expect_contains "i9 a --search term is searched but never written into the public issue body" "exit=0 leaked=0 kinds=1"
 verdict "left-behind=$(find "$ITMP" -type f | wc -l | tr -d ' ')"
 expect_contains "i10 the temp file holding the body is removed after the create" "left-behind=0"
+fi
 # #174: in a fork, bare gh can resolve to the parent (or to a remote named `upstream`),
 # so a forker's paper issue was filed on the public template. The script pins --repo to
 # origin as HOST/OWNER/NAME; these run it from a clone whose origin is set, in each
@@ -676,6 +736,11 @@ fi_bare() { echo "exit=$RC created=$(grep -c '^ARGV <issue> <create>' "$1") pinn
 fi_case() {  # fi_case <n> <origin-url> -> runs the standard create from a clone with that origin
     fi_origin "$2" "$TMP/i$1.log" -- --title "$TITLE" --body-file "$TMP/i-body.md"
 }
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "i11 a fork origin spelt GitHub.com pins github.com/alice/fork on every search and the create" "$GH_SHADOW_REASON"
+    unreachable "i12 an ssh-config alias (git@github-work:) is resolved with ssh -G to github.com" "$GH_SHADOW_REASON"
+    unreachable "i13 a GitHub Enterprise origin pins HOST/OWNER/NAME" "$GH_SHADOW_REASON"
+else
 fi_case 11 "https://GitHub.com/alice/fork.git"
 verdict "$(fi_pin "$TMP/i11.log" github.com/alice/fork)"
 expect_contains "i11 a fork origin spelt GitHub.com pins github.com/alice/fork on every search and the create" "exit=0 created=1 pinned=5 of=5"
@@ -685,9 +750,17 @@ expect_contains "i12 an ssh-config alias (git@github-work:) is resolved with ssh
 fi_case 13 "https://ghe.example.com/alice/fork.git"
 verdict "$(fi_pin "$TMP/i13.log" ghe.example.com/alice/fork)"
 expect_contains "i13 a GitHub Enterprise origin pins HOST/OWNER/NAME" "exit=0 created=1 pinned=5 of=5"
+fi
 fi_case 14 "https://x-access-token:s3cr3t-T0KEN@github.com/alice?access_token=s3cr3t-T0KEN"
 verdict "exit=$RC gh-calls=$(grep -c '^ARGV' "$TMP/i14.log") token-shown=$(printf '%s' "$OUT" | grep -c 's3cr3t-T0KEN')"
 expect_contains "i14 an origin URL whose owner/name cannot be read fails CLOSED (exit 2, gh never called, no token printed)" "exit=2 gh-calls=0 token-shown=0"
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "i15 CONTROL: in a clone of the template on github.com, nothing is pinned and gh decides" "$GH_SHADOW_REASON"
+    unreachable "i16 an ssh alias that points at an Enterprise host pins that host, not github.com" "$GH_SHADOW_REASON"
+    unreachable "i17 the template's owner/name on another host is NOT the template: it is pinned" "$GH_SHADOW_REASON"
+    unreachable "i18 the scp form with an absolute path (host:/owner/name) is a remote and is pinned" "$GH_SHADOW_REASON"
+    unreachable "i19 CONTROL: a file:// origin is a local path, left to gh" "$GH_SHADOW_REASON"
+else
 fi_case 15 "https://github.com/pedrohcgs/claude-code-my-workflow.git"
 verdict "$(fi_bare "$TMP/i15.log")"
 expect_contains "i15 CONTROL: in a clone of the template on github.com, nothing is pinned and gh decides" "exit=0 created=1 pinned=0"
@@ -703,12 +776,17 @@ expect_contains "i18 the scp form with an absolute path (host:/owner/name) is a 
 fi_case 19 "file://localhost/tmp/paper.git"
 verdict "$(fi_bare "$TMP/i19.log")"
 expect_contains "i19 CONTROL: a file:// origin is a local path, left to gh" "exit=0 created=1 pinned=0"
+fi
+if [ -n "$ON_WINDOWS" ]; then
+    unreachable "i20 the duplicate follow-up commands it prints name the same repository as its searches" "$GH_SHADOW_REASON"
+else
 pushd "$IFX" >/dev/null
 git -C "$IFX" remote set-url origin "https://github.com/alice/fork.git" >/dev/null 2>&1
 fi_run "$TMP/i20.log" FAKE_GH_MATCH=standard FAKE_GH_HITS="$TMP/i-one.json" -- --title "$TITLE" --body-file "$TMP/i-body.md"
 popd >/dev/null
 verdict "exit=$RC follow-ups-pinned=$(printf '%s\n' "$OUT" | grep -E -c 'gh issue (view|comment|reopen) N --repo github\.com/alice/fork')"
 expect_contains "i20 the duplicate follow-up commands it prints name the same repository as its searches" "exit=3 follow-ups-pinned=2"
+fi
 
 # ── (j) dirty-tree-guard ─────────────────────────────────────────────────────
 # The light replacement (v2.9.1) for git-guardrails' clean-tree rule: Claude

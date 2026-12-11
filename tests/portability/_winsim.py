@@ -426,6 +426,12 @@ _FAKES = {"os": fake, "os.path": nt, "subprocess": fsub, "pathlib": fpathlib,
 
 
 def load(path, name=None, argv=None, as_main=False):  # noqa: F811 (override)
+    if sys.platform == "win32":
+        raise _unittest.SkipTest(
+            "the C:<->POSIX-root mapping simulates Windows on a POSIX host; on a real "
+            "Windows host it turns native paths into drive-relative ones that land "
+            "nowhere, so a simulated case pins the simulator, not the hook. Real "
+            "Windows behaviour is covered by the native fire()/subprocess cases.")
     path = _os.path.abspath(path)
     name = name or ("__main__" if as_main else "mod_" + _os.path.basename(path).replace("-", "_").replace(".", "_"))
     spec = importlib.util.spec_from_file_location(name, path)

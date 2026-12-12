@@ -66,7 +66,7 @@ if "$sqa_py" -c "import playwright" >/dev/null 2>&1; then
     echo -e "  ${GREEN}✓${RESET} Playwright (browser slide QA) found via $sqa_py"
     pass=$((pass + 1))
 else
-    echo -e "  ${YELLOW}⚠${RESET} Playwright not found (optional; browser slide QA) — python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright, then export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python"
+    echo -e "  ${YELLOW}⚠${RESET} Playwright not found (optional; browser slide QA) — python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright, then export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python (a Windows venv uses Scripts/python.exe and Scripts/pip.exe)"
     warn=$((warn + 1))
 fi
 echo ""

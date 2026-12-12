@@ -18,7 +18,7 @@ Install Quarto from [quarto.org/docs/get-started](https://quarto.org/docs/get-st
 
 ### `pdf2svg: command not found`
 
-Required by `/extract-tikz`. `brew install pdf2svg` (macOS) / `apt install pdf2svg` (Debian/Ubuntu) / `dnf install pdf2svg` (Fedora).
+Required by `/extract-tikz`. `brew install pdf2svg` (macOS) / `apt install pdf2svg` (Debian/Ubuntu) / `dnf install pdf2svg` (Fedora). On Windows there is no package: `/extract-tikz` and `/new-diagram` fall back to Poppler's `pdftocairo -svg`, which ships with TeX Live.
 
 ### `/stata-replication` halts at "stata-mcp not registered"
 
@@ -97,7 +97,7 @@ Good — the pre-check caught a P3 (bare `scale=`) or P4 (missing directional ke
 
 `scripts/slide-qa.py` measures a rendered Quarto deck in headless Chrome, and exit 2 means it measured nothing — the skills then fall back to reading the source. The message names the cause:
 
-- **Playwright missing.** A Homebrew or system Python refuses a plain `pip install`, so install it once in a virtual environment and point the skills at it: `python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright`, then `export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python` (add the export to your shell profile). `./scripts/validate-setup.sh` checks it.
+- **Playwright missing.** A Homebrew or system Python refuses a plain `pip install`, so install it once in a virtual environment and point the skills at it: `python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright`, then `export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python` (add the export to your shell profile). On Windows the venv layout is `Scripts/pip.exe` and `Scripts/python.exe`. `./scripts/validate-setup.sh` checks it.
 - **No browser.** It uses your installed Google Chrome; without one, run `$SLIDE_QA_PYTHON -m playwright install chromium`.
 - **Stale render.** The `.qmd` is newer than its `.html` — re-render first, or the numbers describe the old deck.
 - **"Math was not typeset"** in a report (not an exit 2): MathJax or KaTeX never loaded, usually offline, so formulas were measured as raw TeX.

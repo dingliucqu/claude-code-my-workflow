@@ -146,3 +146,51 @@
   \end{frame}
   \endgroup
 }
+
+% -----------------------------------------------------------------------------
+% Box environments — the Beamer twins of the Quarto .keybox / .highlightbox /
+% .methodbox classes. The rules in .claude/rules/ name these, so a deck written
+% to the rules has to compile. No extra packages: the body is collected in a
+% savebox, then set as a tinted panel with a 4pt accent rule on the left, as
+% the Quarto classes render. Not nestable (one shared savebox).
+% -----------------------------------------------------------------------------
+\newsavebox{\panelbox}
+\newcommand{\panel}[2]{% #1 = accent color, #2 = background tint
+  \par\smallskip\noindent
+  \colorbox{#2}{%
+    \textcolor{#1}{%
+      \rule[-\dimexpr\dp\panelbox+\fboxsep\relax]{4pt}{%
+        \dimexpr\ht\panelbox+\dp\panelbox+2\fboxsep\relax}}%
+    \hspace{0.7em}\usebox\panelbox}%
+  \par\smallskip}
+\newenvironment{keybox}{%
+  \begin{lrbox}{\panelbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-4pt-0.7em\relax}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \panel{primary-gold}{primary-gold!12}%
+}
+\newenvironment{definitionbox}[1][]{%
+  \begin{lrbox}{\panelbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-4pt-0.7em\relax}%
+  \if\relax\detokenize{#1}\relax\else
+    \textbf{\textcolor{primary-blue}{#1}}\par\smallskip
+  \fi
+}{%
+  \end{minipage}\end{lrbox}%
+  \panel{primary-blue}{light-bg}%
+}
+\newenvironment{highlightbox}{%
+  \begin{lrbox}{\panelbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-4pt-0.7em\relax}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \panel{highlight-yellow}{highlight-yellow!8}%
+}
+\newenvironment{methodbox}{%
+  \begin{lrbox}{\panelbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-4pt-0.7em\relax}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \panel{primary-blue}{primary-blue!6}%
+}

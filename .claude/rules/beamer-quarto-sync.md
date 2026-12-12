@@ -8,14 +8,13 @@ paths:
 
 **When you change a Beamer `.tex` file that has a Quarto mirror, apply the equivalent change to the `.qmd` in the same task, and build both before reporting done.** The user relies on the pair staying in step and should not have to ask; flagging the drift instead of fixing it leaves the mirror stale. For the Quarto-only decorations the mirror may legitimately carry, see Precedence below.
 
-## Lecture Mapping
+## Deck Mapping
 
-<!-- Customize this table for your lectures -->
-| Lecture | Beamer | Quarto |
-|---------|--------|--------|
-| 1 | `Slides/Lecture1_Topic.tex` | `Quarto/Lecture1_Topic.qmd` |
-| 2 | `Slides/Lecture2_Topic.tex` | `Quarto/Lecture2_Topic.qmd` |
-<!-- Add rows as you create lectures -->
+<!-- One row per talk deck that has a Beamer/Quarto pair. -->
+| Deck | Beamer | Quarto |
+|------|--------|--------|
+| HelloWorld (setup check) | `Slides/HelloWorld.tex` | `Quarto/HelloWorld.qmd` |
+<!-- Add rows as you create talk decks -->
 
 ## Workflow (Every Time)
 
@@ -30,10 +29,11 @@ paths:
 | Beamer | Quarto Equivalent |
 | ------ | ----------------- |
 | `\muted{text}` | `[text]{style="color: #525252;"}` |
-| `\key{text}` | `[**text**]{.emorygold}` |
+| `\key{text}` | `[**text**]{.accent-gold}` |
 | `\textcolor{positive}{text}` | `[text]{.positive}` |
 | `\textcolor{negative}{text}` | `[text]{.negative}` |
 | `\item text` | `- text` |
+| `\begin{keybox}` | `::: {.keybox}` |
 | `\begin{highlightbox}` | `::: {.highlightbox}` |
 | `\begin{methodbox}` | `::: {.methodbox}` |
 | `$formula$` | `$formula$` (same) |

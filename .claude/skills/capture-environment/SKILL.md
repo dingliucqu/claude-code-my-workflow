@@ -91,7 +91,7 @@ Print a paste-ready block and write it to `output/computational_requirements.md`
 ## Computational requirements
 
 **Software:** R 4.4.1 (or: Stata 18.0 SE, update 2026-01-15; Python 3.12.3)
-**OS used:** macOS 15.5 (arm64) — Dockerfile pins Ubuntu 24.04 for portability
+**OS used:** Windows 11 (x86-64) — Dockerfile pins Ubuntu 24.04 for portability
 **Key packages:** fixest 0.12.1, did 2.1.2 (full list in renv.lock)
 **Random seeds:** set.seed(20260609); RNGkind("L'Ecuyer-CMRG") for the bootstrap
 **Approx. runtime:** [author confirms — e.g. ~12 min, 8 cores]

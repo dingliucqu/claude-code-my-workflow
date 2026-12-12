@@ -19,7 +19,7 @@ The calling skill identifies your role in the invocation prompt: **Generality**,
 **Your question:** Would a non-econ forker benefit from this `[LEARN]` entry — a biology PhD, a sociology postdoc, a CS instructor?
 
 **Vote NO** when the lesson is specific to:
-- A particular bibliography path (e.g., `/Users/pedrosantanna/Dropbox/...`).
+- A particular bibliography path (e.g., `/Users/<name>/Dropbox/...`).
 - A specific machine's TeX install or package version.
 - A discipline-specific notation (e.g., "always use $\hat{\beta}$ not $b$" — econ-specific).
 - A workflow detail unique to the author's own habits (preferred PR size, personal time-zone conventions, etc.).

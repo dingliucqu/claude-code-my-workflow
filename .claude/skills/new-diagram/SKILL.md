@@ -103,7 +103,13 @@ Loop:
 If the user plans to use the diagram in Quarto slides (not just Beamer), convert the compiled PDF to SVG:
 
 ```bash
-pdf2svg "${DST%.tex}.pdf" "${DST%.tex}.svg" 1
+if command -v pdf2svg >/dev/null 2>&1; then
+  pdf2svg "${DST%.tex}.pdf" "${DST%.tex}.svg" 1
+else
+  # No pdf2svg (it has no Windows package): Poppler's pdftocairo, which ships
+  # with TeX Live, writes the SVG (single-page diagram, so one file).
+  pdftocairo -svg "${DST%.tex}.pdf" "${DST%.tex}.svg"
+fi
 ```
 
 Snippet-based diagrams are single-page, so a single `.svg` with the same basename as `.tex` is correct here. This differs from `/extract-tikz`, which produces a multi-page PDF from a `Figures/LectureN/extract_tikz.tex` master and names outputs `tikz_exact_00.svg, tikz_exact_01.svg, ...` (0-based filenames over 1-indexed PDF pages). If you need multi-page output for slide-by-slide reveals, use `/extract-tikz` instead.

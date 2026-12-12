@@ -68,7 +68,13 @@ pdfinfo extract_tikz.pdf | grep "Pages:"
 PAGES=$(pdfinfo extract_tikz.pdf | grep "Pages:" | awk '{print $2}')
 for i in $(seq 1 $PAGES); do
   idx=$(printf "%02d" $((i-1)))
-  pdf2svg extract_tikz.pdf tikz_exact_$idx.svg $i
+  if command -v pdf2svg >/dev/null 2>&1; then
+    pdf2svg extract_tikz.pdf tikz_exact_$idx.svg $i
+  else
+    # No pdf2svg (it has no Windows package): Poppler's pdftocairo, which ships
+    # with TeX Live, writes the same single-page SVG.
+    pdftocairo -svg -f "$i" -l "$i" extract_tikz.pdf tikz_exact_$idx.svg
+  fi
 done
 ```
 

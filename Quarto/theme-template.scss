@@ -179,10 +179,10 @@ $selection-bg: $primary-gold !default;
 
 .alert { color: $primary-gold; }
 
-// Customize these class names for your institution:
-.emoryblue { color: $primary-blue; }
-.emorygold { color: $primary-gold; }
-.emoryyellow { color: $highlight-yellow; }
+// Accent text classes (the Quarto twins of the Beamer \key and friends):
+.accent-blue { color: $primary-blue; }
+.accent-gold { color: $primary-gold; }
+.accent-yellow { color: $highlight-yellow; }
 
 // Semantic colors for diagrams and annotations
 .positive {

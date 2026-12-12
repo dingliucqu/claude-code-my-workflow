@@ -7,7 +7,7 @@ Calibration data for the `/review-paper --peer [journal]` simulated peer-review 
 
 **How this file is used.** The `editor` agent reads this file before each `--peer` run, picks the requested `[journal]`, and uses its Referee-pool weights + Typical concerns to select two referees with different dispositions and to seed their pet-peeve priors.
 
-**Customizing for your field.** This file ships **eight profiles**: five econ (AER, QJE, JPE, ECMA, ReStud) and three political science (APSR, AJPS, JOP). To use `--peer` for another field (finance, biology, CS, etc.), copy `templates/journal-profile-template.md` into a new section below, fill in the schema, and reference it by the short name you define. See the [Field adaptation](#field-adaptation) section at the bottom.
+**Customizing for your field.** This file ships **fourteen profiles**: five econ top-5 (AER, QJE, JPE, ECMA, ReStud), six macro/monetary field journals drafted for this fork and marked 待校对 (JME, JEDC, RED, AEJ:Macro, JMCB, EER), and three political science (APSR, AJPS, JOP). To use `--peer` for another field (finance, biology, CS, etc.), copy `templates/journal-profile-template.md` into a new section below, fill in the schema, and reference it by the short name you define. See the [Field adaptation](#field-adaptation) section at the bottom.
 
 ---
 
@@ -203,6 +203,234 @@ Every profile has these fields:
 
 ---
 
+## Macro / Monetary
+
+> **Drafted 2026-12-12 for this fork — verify before use (待校对).** Written from general knowledge of each journal's scope; no acceptance rates are stated on purpose. Check each against the journal's current aims and a few recent tables of contents, then edit in place.
+
+### Journal of Monetary Economics (JME)
+
+**Short name:** `JME`
+
+**Focus.** Monetary economics and macro-finance: monetary policy, central banking, money and credit, expectations, term and risk premia, monetary transmission. Theory and empirical work — DSGE, VAR, local projections — are all in scope. Does not publish general macro without a monetary or financial angle, or pure micro.
+
+**Bar.** A contribution that changes how monetary economists think about a question, with a credible shock identification or a model disciplined by data, and a policy conclusion that holds over the relevant horizon.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 35 (must speak to the monetary literature, not macro at large)
+- Lit positioning 25 → 25
+- Substance 20 → 25 (the transmission mechanism has to be explicit)
+- External validity 15 → 10 (less weight on cross-country generality than at a general-interest journal)
+- Fit 10 → 5 (fit is tight: a non-monetary paper is out of scope)
+
+**Methods-referee adjustments.**
+- If paper type is `structural` (DSGE / VAR / GE): Parameter identification 30 → 35; Fit / validation 15 → 20
+- If empirical time series: read "Identification" as *shock identification* (narrative, sign restrictions, external instruments, high-frequency surprises), not as a treatment effect; Inference 20 → 25 (HAC, serial correlation, weak instruments)
+
+**Typical concerns.**
+- "Which monetary shock is identified, and how sensitive are the results to the identifying assumptions?"
+- "Does the model reproduce the moments it is used to explain?"
+- "Are the policy conclusions stated for the horizon over which they hold?"
+- "Is the sample's policy regime — ZLB, QE, COVID — accounted for?"
+- "What do we learn that the monetary literature did not already tell us?"
+
+**Referee-pool weights.**
+- STRUCTURAL: 0.30
+- THEORY: 0.20
+- CREDIBILITY: 0.20
+- POLICY: 0.15
+- MEASUREMENT: 0.10
+- SKEPTIC: 0.05
+
+**Table format override.** None specific.
+
+---
+
+### Journal of Economic Dynamics and Control (JEDC)
+
+**Short name:** `JEDC`
+
+**Focus.** Dynamic macroeconomics and the methods that serve it: DSGE, dynamic general equilibrium, growth, optimal policy, computational and numerical methods, estimation of dynamic models. Methods-forward — a paper whose contribution is a method or a careful computational result is in scope. Does not publish static applied micro or policy essays without a dynamic model or method.
+
+**Bar.** A modelling or methodological contribution that is correct and useful to people who build and estimate dynamic models: the solution or estimation method has to fit the problem, and its approximation error must be small enough not to drive the result.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 25 (a technical contribution counts as the contribution)
+- Lit positioning 25 → 20
+- Substance 20 → 30 (correctness of the dynamic setup and its solution is the core)
+- External validity 15 → 15
+- Fit 10 → 10
+
+**Methods-referee adjustments.**
+- If paper type is `structural`: Model specification 20 → 25; Parameter identification 30 → 30; Fit / validation 15 → 20; Replication 5 → 10 (code for the solution and estimation is expected)
+
+**Typical concerns.**
+- "Is the solution method appropriate for the dimension of the problem?"
+- "How large is the approximation error, and does it matter for the result?"
+- "Is the estimation identified, or are the parameters calibrated by assumption?"
+- "Does the algorithm scale to the size of the model used?"
+- "Can the numerical results be reproduced from what is in the paper?"
+
+**Referee-pool weights.**
+- STRUCTURAL: 0.35
+- THEORY: 0.20
+- CREDIBILITY: 0.15
+- MEASUREMENT: 0.10
+- POLICY: 0.10
+- SKEPTIC: 0.10
+
+**Table format override.** None specific.
+
+---
+
+### Review of Economic Dynamics (RED)
+
+**Short name:** `RED`
+
+**Focus.** Dynamic economics broadly: macro, growth, labour, public finance, housing, monetary, heterogeneous-agent and quantitative models — theory and quantitative work on how economies evolve over time. Does not publish static reduced-form work without a dynamic or quantitative model behind it.
+
+**Bar.** A question that matters to dynamic macro, answered with a model clean enough to see the mechanism and, where quantitative, disciplined by data.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 30
+- Lit positioning 25 → 25
+- Substance 20 → 30 (the model and its mechanisms are the paper)
+- External validity 15 → 10
+- Fit 10 → 5
+
+**Methods-referee adjustments.**
+- If paper type is `structural`: Parameter identification 30 → 35; Counterfactuals 15 → 20 (transition and welfare analysis carry the conclusion)
+
+**Typical concerns.**
+- "What does this model add beyond the framework it extends?"
+- "Are the mechanisms disciplined by data, or only by assumption?"
+- "Are the welfare and transition conclusions robust to the calibration?"
+- "Is the transition dynamics analysis correct?"
+- "Is the model too special to generalise?"
+
+**Referee-pool weights.**
+- STRUCTURAL: 0.35
+- THEORY: 0.20
+- CREDIBILITY: 0.15
+- MEASUREMENT: 0.15
+- POLICY: 0.10
+- SKEPTIC: 0.05
+
+**Table format override.** None specific.
+
+---
+
+### American Economic Journal: Macroeconomics (AEJ:Macro)
+
+**Short name:** `AEJ:Macro`
+
+**Focus.** Macroeconomics across the board: monetary, fiscal, growth, labour, housing, macro-finance. An AEA field journal. Does not publish micro or general-interest work without a macro contribution.
+
+**Bar.** A clear, rigorous contribution to macro. Less novelty is demanded than at the top-5, but the identification or the model has to hold up. The AEA Data and Code Availability Standard applies.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 30
+- Lit positioning 25 → 25
+- Substance 20 → 25
+- External validity 15 → 15
+- Fit 10 → 5 (broad within macro)
+
+**Methods-referee adjustments.**
+- If empirical time series: Identification 35 → 35, read as shock identification (as for JME); Replication 5 → 15 (AEA Data Editor)
+- If paper type is `structural`: Parameter identification 30 → 35
+
+**Typical concerns.**
+- "What is new relative to the macro literature?"
+- "Is the shock identification credible?"
+- "Is the replication package complete enough for the AEA Data Editor?"
+- "Are the policy conclusions supported by the evidence?"
+- "Is the evidence relevant beyond the episode studied?"
+
+**Referee-pool weights.**
+- CREDIBILITY: 0.25
+- STRUCTURAL: 0.25
+- POLICY: 0.20
+- MEASUREMENT: 0.15
+- THEORY: 0.10
+- SKEPTIC: 0.05
+
+**Table format override.** No significance stars (AEA style guidance). Use SE in parentheses only; indicate p-values in notes if needed.
+
+---
+
+### Journal of Money, Credit and Banking (JMCB)
+
+**Short name:** `JMCB`
+
+**Focus.** Money, credit, banking, financial intermediation, and the transmission of monetary policy: empirical and policy-relevant work on banks and credit markets. Does not publish macro without a money, credit or banking angle.
+
+**Bar.** A banking or credit question answered with solid data work and a mechanism that is separated from aggregate conditions.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 25
+- Lit positioning 25 → 25
+- Substance 20 → 20
+- External validity 15 → 20 (policy relevance is valued)
+- Fit 10 → 10
+
+**Methods-referee adjustments.**
+- If paper type is `reduced-form`: Robustness 15 → 20 (regulatory changes and endogenous credit supply are the obvious threats); Replication 5 → 10 (banking data construction must be documented)
+
+**Typical concerns.**
+- "Is the bank- or credit-level mechanism identified separately from aggregate conditions?"
+- "Are regulatory changes and endogenous credit supply addressed?"
+- "Is the data construction documented enough to replicate?"
+- "Are the policy implications specific and supported?"
+- "Is the sample representative of the institutions that matter?"
+
+**Referee-pool weights.**
+- CREDIBILITY: 0.25
+- MEASUREMENT: 0.20
+- POLICY: 0.20
+- STRUCTURAL: 0.15
+- THEORY: 0.10
+- SKEPTIC: 0.10
+
+**Table format override.** None specific.
+
+---
+
+### European Economic Review (EER)
+
+**Short name:** `EER`
+
+**Focus.** Economics in general, all fields, empirical and theoretical; a European angle is welcomed but not required. Does not demand field-journal novelty.
+
+**Bar.** A solid, correctly executed contribution in any field: clear positioning and a credible empirical or theoretical argument.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 25
+- Lit positioning 25 → 25
+- Substance 20 → 25
+- External validity 15 → 15
+- Fit 10 → 10
+
+**Methods-referee adjustments.**
+- If paper type is `reduced-form`: Identification 35 → 35; Replication 5 → 10 (Elsevier data policy)
+
+**Typical concerns.**
+- "Is the contribution clear and correctly positioned?"
+- "Is the identification strategy robust to the obvious threats?"
+- "Is the data work documented?"
+- "Does the paper speak to European or broader policy?"
+- "Do the results generalise beyond the sample?"
+
+**Referee-pool weights.**
+- CREDIBILITY: 0.30
+- POLICY: 0.20
+- STRUCTURAL: 0.15
+- MEASUREMENT: 0.15
+- THEORY: 0.10
+- SKEPTIC: 0.10
+
+**Table format override.** None specific.
+
+---
+
 ## Political Science (Top-3)
 
 Three flagship general-interest political-science journals. The `paper_type` taxonomy here typically resolves to `reduced-form`, `formal-theory`, or `survey-experiment` (added in v1.8.0 to support these journals). Other types still apply when relevant.
@@ -314,7 +542,7 @@ Three flagship general-interest political-science journals. The `paper_type` tax
 
 ## Field adaptation
 
-Five of the eight profiles above are econ; three are political science. The **pipeline is field-agnostic** — nothing in `editor.md`, `domain-referee.md`, or `methods-referee.md` hard-codes economics. What varies by field is the journal profile.
+Of the fourteen profiles above, eleven are econ (five top-5, six macro/monetary) and three are political science. The **pipeline is field-agnostic** — nothing in `editor.md`, `domain-referee.md`, or `methods-referee.md` hard-codes economics. What varies by field is the journal profile.
 
 **To adapt for a different field:**
 

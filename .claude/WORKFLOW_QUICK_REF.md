@@ -50,13 +50,13 @@ Repeat
 
 ## Non-Negotiables (Customize These)
 
-<!-- Replace with YOUR project's locked-in preferences -->
+<!-- Defaults set 2026-12-12 from this repo's own invariants; change any line. -->
 
-- [YOUR PATH CONVENTION] (e.g., `here::here()` for R, relative paths for LaTeX)
-- [YOUR SEED CONVENTION] (e.g., `set.seed()` once at top for stochastic code)
-- [YOUR FIGURE STANDARDS] (e.g., white bg, 300 DPI, custom theme)
-- [YOUR COLOR PALETTE] (e.g., institutional colors)
-- [YOUR TOLERANCE THRESHOLDS] (e.g., 1e-6 for point estimates)
+- **Paths:** relative to the repository root, everywhere (R, LaTeX, Python). No absolute paths, no `~` expansion — `content-invariants.md` INV-10.
+- **Seeds:** `set.seed(N)` once at the top of an R script, before any stochastic code; never inside loops or functions (INV-9). Record the seed in the script header.
+- **Figures:** project theme on every plot, transparent background for Beamer figures, 300 DPI for raster output (INV-11, INV-12).
+- **Palette:** the colors in `Preambles/header.tex` and `Quarto/theme-template.scss` (`primary-blue`, `primary-gold`, `highlight-yellow`, `light-bg`, `jet`, `positive`, `negative`, `neutral`, `hi-*`). Add a color to both or to neither (INV-1).
+- **Tolerances:** point estimates 1e-6, standard errors 1e-4, coverage rates ±0.01 — `quality-gates.md`.
 
 ---
 
@@ -64,10 +64,10 @@ Repeat
 
 <!-- Fill in as you discover your working style -->
 
-**Visual:** [How you want figures/plots handled]
-**Reporting:** [Concise bullets? Detailed prose? Details on request?]
+**Visual:** figures follow the palette and figure standards above; every plot is looked at before it goes into a deck or a paper.
+**Reporting:** concise bullets and tables first; detail on request.
 **Session logs:** Always (post-plan, incremental, end-of-session)
-**Replication:** [How strict? Flag near-misses?]
+**Replication:** strict — a near-miss against the tolerances is flagged and investigated, not waved through.
 
 ---
 

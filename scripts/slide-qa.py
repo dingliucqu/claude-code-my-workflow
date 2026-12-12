@@ -18,6 +18,7 @@ Needs Python Playwright. A Homebrew or system Python refuses a plain
 `pip install`, so use a virtual environment and point SLIDE_QA_PYTHON at it:
     python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright
     export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python
+    (A Windows venv puts both in Scripts/: ~/.venvs/slide-qa/Scripts/python.exe)
 It drives your installed Google Chrome, so no browser download is needed;
 without Chrome, run `$SLIDE_QA_PYTHON -m playwright install chromium`.
 

@@ -5,6 +5,13 @@ transcript is already lost — you just have not noticed yet. This rule is about
 moving the record out of the conversation and into the repository, where a future session, a
 coauthor, or a replicator can actually find it.
 
+> **This fork:** GitHub Issues is disabled on this repository, and nothing is filed on the
+> upstream template either (owner decision, 2026-12-12). The defect record is kept locally:
+> session logs under `quality_reports/session_logs/` for what happened, and the plans and
+> decision records beside them for what remains. The evidence standard in
+> [`issue-ledger.md`](issue-ledger.md) applies to those local records. If Issues is ever
+> enabled on this fork, the tracker becomes the store again.
+
 Three durable stores, each for a different kind of thing:
 
 | Store | Holds | Survives |

@@ -6,6 +6,8 @@
 
 > **Actively maintained.** A summary of how I use Claude Code for academic work — slides, papers, data analysis, and more — packaged so you can fork it for your own research. See [CHANGELOG.md](CHANGELOG.md) for the latest changes.
 
+> **This fork (dingliucqu).** Configured for a macroeconomics / monetary economics research workflow — papers first (write · revise · referee), then Beamer talks — on Windows 11 + Git Bash. This fork's own configuration lives in [CLAUDE.md](CLAUDE.md). Upstream: [pedrohcgs/claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow).
+
 **Live site:** [psantanna.com/claude-code-my-workflow](https://psantanna.com/claude-code-my-workflow/)
 
 A ready-to-fork foundation for AI-assisted academic work. You describe what you want — lecture slides, a research paper, a data analysis, a replication package — and Claude plans the approach, runs specialized agents, fixes issues, verifies quality, and presents results. Like a contractor who handles the entire job. Extracted from a production PhD course and extended by a growing [community](#community--extensions).
@@ -228,9 +230,9 @@ This workflow is designed as a **single hub for an entire research program** —
 
 > **Start here on Day 1 — a short list to try first:**
 > - **Explore & frame:** `/interview-me` (formalize a fuzzy idea) · `/lit-review` (literature synthesis + gap check)
+> - **Review & ship:** `/review-paper --peer <journal>` (simulated editor + 2 referees, plus `/verify-claims` fact-check) · `/respond-to-referees` (R&R response document) · `/commit` (run gates and commit cleanly)
 > - **Run & audit data:** `/data-analysis` (end-to-end R pipeline; or `/stata-replication` for Stata) · `/audit-reproducibility` (verify manuscript numbers ↔ code outputs)
-> - **Review & ship:** `/review-paper --peer <journal>` (simulated editor + 2 referees, plus `/verify-claims` fact-check) · `/commit` (run gates and commit cleanly)
-> - **Teach:** `/create-lecture` (draft a lecture deck) · `/compile-latex` (build the Beamer PDF)
+> - **Slides for a paper talk:** `/create-lecture` (draft a deck) · `/compile-latex` (build the Beamer PDF)
 
 <!-- surface-sync-table: skills -->
 | Skill | What It Does |
@@ -395,10 +397,10 @@ Rules use path-scoped loading: **always-on** rules load every session; **path-sc
 | XeLaTeX | LaTeX compilation (Beamer `HelloWorld`, real lectures) | [TeX Live](https://tug.org/texlive/) or [MacTeX](https://tug.org/mactex/) |
 | [Quarto](https://quarto.org) | Web slides (Quarto `HelloWorld`, real lectures) | [quarto.org/docs/get-started](https://quarto.org/docs/get-started/) |
 | R | Figures and analysis (`/data-analysis`, `scripts/R/` template) | [r-project.org](https://www.r-project.org/) |
-| pdf2svg | TikZ → SVG for Quarto (`/extract-tikz`) | `brew install pdf2svg` (macOS), `apt install pdf2svg` (Debian) |
+| pdf2svg | TikZ → SVG for Quarto (`/extract-tikz`) | `brew install pdf2svg` (macOS), `apt install pdf2svg` (Debian); no Windows package — the skills fall back to Poppler's `pdftocairo -svg`, which ships with TeX Live |
 | [gh CLI](https://cli.github.com/) | PR / issue workflow | `brew install gh` (macOS), `apt install gh` (Debian) |
 | poppler (optional) | Beamer page screenshots, page-to-frame map and log digest (`scripts/beamer-qa.py`, run by `/visual-audit`) | `brew install poppler` (macOS), `apt install poppler-utils` (Debian) |
-| Playwright for Python (optional) | Browser-measured slide QA (`scripts/slide-qa.py`, run by `/visual-audit`, `/qa-quarto`, `/slide-excellence`); drives your installed Chrome | `python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright`, then `export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python` |
+| Playwright for Python (optional) | Browser-measured slide QA (`scripts/slide-qa.py`, run by `/visual-audit`, `/qa-quarto`, `/slide-excellence`); drives your installed Chrome | `python3 -m venv ~/.venvs/slide-qa && ~/.venvs/slide-qa/bin/pip install playwright`, then `export SLIDE_QA_PYTHON=~/.venvs/slide-qa/bin/python` (a Windows venv uses `Scripts/python.exe` and `Scripts/pip.exe`) |
 
 **Minimum to fork this template:** Claude Code + git + Python 3 (Python is already installed on macOS/Linux).
 

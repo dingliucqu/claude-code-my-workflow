@@ -10,6 +10,12 @@ Use the issue tracker as the **durable ledger for authenticated defects**. The p
 to maximise issue count. It is to ensure that a defect, its evidence, its repair, and **the
 limits of that repair** cannot disappear into a branch, a chat window, or a commit message.
 
+> **This fork:** the issue tracker is disabled (owner decision, 2026-12-12), so an
+> authenticated defect is recorded under `quality_reports/` — evidence, repair, and the
+> limits of the repair — instead of filed as an issue. Everything below applies to those
+> local records; "file an issue" reads "write the record". Do not file issues on the
+> upstream template either.
+
 A defect that lives only in a conversation is a defect you will rediscover.
 
 ## What gets an issue

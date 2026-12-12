@@ -1,10 +1,5 @@
 # CLAUDE.MD -- Academic Project Development with Claude Code
 
-<!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
-     Customize Beamer environments and CSS classes for your theme.
-     Keep this file under ~200 lines (official guidance) — Claude loads it every session.
-     See the guide at docs/workflow-guide.html for full documentation. -->
-
 **Project:** Macroeconomics / monetary economics research — writing, revising and refereeing papers, plus Beamer talks
 **Institution:** Chongqing University
 **Branch:** main
@@ -30,7 +25,7 @@ and the usual outcome is that all four get thrown away.
 
 - **Plan first** -- enter plan mode before non-trivial tasks; save plans to `quality_reports/plans/`
 - **Verify after** -- when a task changes a `.tex`, `.qmd`, or `.R` file, compile or render it and confirm the output before reporting done
-- **Single source of truth** -- Beamer `.tex` is authoritative; Quarto `.qmd` derives from it
+- **Single source of truth** -- for talk decks, Beamer `.tex` is authoritative and Quarto `.qmd` derives from it (manuscripts have no Quarto mirror)
 - **Quality gates** -- nothing ships below 80/100
 - **[LEARN] tags** -- when corrected, save `[LEARN:category] wrong → right` to [MEMORY.md](MEMORY.md)
 
@@ -44,7 +39,7 @@ Cross-session context lives in [MEMORY.md](MEMORY.md); past plans, specs, and se
 - [`review-fencing.md`](.claude/rules/review-fencing.md) — reviewer independence is a property of the environment, not an instruction: a neutral copy outside the checkout, prior verdicts withheld, and the answer keys the repo already commits fenced off.
 - [`release-engineering.md`](.claude/references/release-engineering.md) — shipping research software: message and silent-resolution censuses, frozen feature matrices for ports, hash-claimed inherited tests, and downstream consumers pinned by commit SHA.
 
-**How we write** — [`writing-with-ai.md`](.claude/rules/writing-with-ai.md): internal vs external-facing documents, why a model cannot make its own output stop reading as model output, and the human-readable standard for anything with your name on it.
+**How we write** — [`writing-with-ai.md`](.claude/rules/writing-with-ai.md): internal vs external-facing documents, why a model cannot make its own output stop reading as model output, and the human-readable standard for anything with your name on it. For a referee report: [`referee.md`](.claude/output-styles/referee.md) is the voice, [`referee-report.md`](templates/referee-report.md) the skeleton — a manuscript under review is confidential.
 
 **Theory work** — [`theory-proving.md`](.claude/references/theory-proving.md): proof contracts, portfolio search with isolated explorers, counterexample-hunting your own lemmas, adversarial audits, and the rule that an AI-generated proof is a claim, not a theorem.
 
@@ -52,8 +47,8 @@ Cross-session context lives in [MEMORY.md](MEMORY.md); past plans, specs, and se
 
 **How we remember** — the record lives in the repo, not the transcript:
 
-- [`progress-reports.md`](.claude/rules/progress-reports.md) — GitHub issues as defect memory, `quality_reports/` as work memory, `MEMORY.md` as lesson memory.
-- [`issue-ledger.md`](.claude/rules/issue-ledger.md) — every shipped bug, deferred improvement and blocking owner decision gets a GitHub issue, closed by hand when the fix lands; the evidence standard and the closing comment.
+- [`progress-reports.md`](.claude/rules/progress-reports.md) — defect memory (GitHub issues where Issues is enabled; on this fork, local records), `quality_reports/` as work memory, `MEMORY.md` as lesson memory.
+- [`issue-ledger.md`](.claude/rules/issue-ledger.md) — every shipped bug, deferred improvement and blocking owner decision gets a record (a GitHub issue where Issues is enabled; on this fork, a local record under `quality_reports/`), closed by hand when the fix lands; the evidence standard and the closing comment.
 - [`repo-hygiene.md`](.claude/rules/repo-hygiene.md) — **scratch must not become main.** Enforced by `check-repo-hygiene.py` on every commit.
 
 Nothing clears work until it has a row in [`quality_reports/qualification/LEDGER.md`](quality_reports/qualification/LEDGER.md) — run [`/vaccinate`](.claude/skills/vaccinate/SKILL.md) to put one there.
@@ -140,21 +135,29 @@ Stata (`/stata-replication`), R packages (`/r-package-check`), TikZ (`/extract-t
 
 ---
 
-<!-- CUSTOMIZE: Replace placeholder rows ([your-env], [.your-class]) with your own. -->
-
 ## Beamer Custom Environments
+
+Defined in `Preambles/header.tex`.
 
 | Environment | Effect | Use Case |
 | --- | --- | --- |
-| `[your-env]` | [Description] | [When to use] |
+| `keybox` | Gold-tinted panel, gold bar on the left | Key points |
+| `definitionbox[Title]` | Blue-tinted panel with an optional title | Formal definitions |
+| `highlightbox` | Yellow-tinted panel | Things to notice |
+| `methodbox` | Blue-tinted panel | Methods, estimators, algorithms |
+
+*`definitionbox` is Beamer-only so far; the other three have Quarto twins.*
 
 ## Quarto CSS Classes
 
+Defined in `Quarto/theme-template.scss`.
+
 | Class | Effect | Use Case |
 | --- | --- | --- |
-| `[.your-class]` | [Description] | [When to use] |
+| `.keybox` / `.highlightbox` / `.methodbox` | Panels matching the Beamer environments | Same uses as the Beamer twins |
+| `.accent-gold` / `.accent-blue` / `.accent-yellow` | Accent-colored text | The twin of `\key{}` and friends |
 | `.smaller` | 85% font | Dense content |
-| `.positive` | Green bold | Good annotations |
+| `.positive` / `.negative` | Green / red, bold | Good / bad annotations |
 
 ---
 

@@ -409,6 +409,28 @@ class QualityScoreSuffix(unittest.TestCase):
         self.assertIn("Unsupported file type: .md", out)
         self.assertIn("Unsupported file type: .py", out)
 
+    def test_a_tex_outside_slides_is_skipped_not_scored(self):
+        # The Beamer rubric scores a manuscript .tex by slide standards (citations
+        # against the repo-root Bibliography_base.bib, long equation lines as
+        # overfull), so a paper was blocked at the pre-commit quality gate. No
+        # manuscript rubric exists yet: a .tex outside Slides/ is skipped, like an
+        # unscored type; Slides/*.tex keeps the Beamer rubric.
+        d = tempfile.mkdtemp(prefix="gitout-")
+        self.addCleanup(shutil.rmtree, d, True)
+        os.makedirs(os.path.join(d, "Slides"))
+        os.makedirs(os.path.join(d, "Papers"))
+        body = "\\documentclass{article}\n\\begin{document}\n\\cite{nobody2020}\n\\end{document}\n"
+        paper, deck = os.path.join(d, "Papers", "paper.tex"), os.path.join(d, "Slides", "deck.tex")
+        for p in (paper, deck):
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(body)
+        r = subprocess.run([sys.executable, QSCORE, "--summary", paper], capture_output=True)
+        out = r.stdout.decode("utf-8", "replace")
+        self.assertEqual(r.returncode, 0, out)
+        self.assertIn("Skipped (no rubric for a .tex outside Slides/)", out)
+        r = subprocess.run([sys.executable, QSCORE, "--summary", deck], capture_output=True)
+        self.assertNotIn("Skipped", r.stdout.decode("utf-8", "replace"))
+
 
 class QualityScoreRscriptPath(unittest.TestCase):
     """quality-score-rscript-backslash-path: the path is R's argument, not R source."""

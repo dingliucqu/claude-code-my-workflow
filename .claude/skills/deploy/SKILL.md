@@ -31,6 +31,7 @@ Render Quarto slides and sync all files to `docs/` for GitHub Pages deployment.
 5. **Open in browser** for visual verification:
    - `open docs/slides/LectureX_Name.html`          # macOS
    - `# xdg-open docs/slides/LectureX_Name.html`    # Linux
+   - `start docs/slides/LectureX_Name.html`         # Windows (Git Bash)
    - Confirm slides render, images display, navigation works
 
 6. **Report results** to the user

@@ -19,6 +19,8 @@ For each modified file, verify that the appropriate output works correctly. Run 
 cd Slides
 TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode FILENAME.tex 2>&1 | tail -20
 ```
+On Windows (Git Bash) use the semicolon form — `TEXINPUTS="../Preambles;"` — kpathsea splits
+on `;` there, so the colon form names a nonexistent directory and loses the default search path.
 - Check exit code (0 = success)
 - Grep for `Overfull \\hbox` warnings — count them
 - Grep for `undefined citations` — these are errors

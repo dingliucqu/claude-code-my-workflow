@@ -86,8 +86,9 @@ claude-code-my-workflow/
 
 ```bash
 # LaTeX (3-pass, XeLaTeX only)
-# Windows note: in Git Bash use the Windows list form — TEXINPUTS="../Preambles;"
-# BIBINPUTS="..;" — MSYS converts POSIX colon lists and drops the default search path.
+# Windows note: in Git Bash use the semicolon list form — TEXINPUTS="../Preambles;"
+# BIBINPUTS="..;" — kpathsea splits on ';' there, so the colon form below names a
+# nonexistent directory and the default search path is lost.
 cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
 BIBINPUTS=..:$BIBINPUTS bibtex file
 TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex

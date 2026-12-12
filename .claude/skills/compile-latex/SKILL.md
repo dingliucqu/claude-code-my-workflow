@@ -13,6 +13,11 @@ Compile a Beamer slide deck using XeLaTeX with full citation resolution.
 
 1. **Navigate to Slides/ directory** and compile with 3-pass sequence:
 
+> **Windows (Git Bash):** kpathsea splits these lists on `;`, so the colon form below
+> names a nonexistent directory and the default search path is lost — `xelatex` then
+> cannot find even the deck in the current directory. Use `TEXINPUTS="../Preambles;"`
+> and `BIBINPUTS="..;"` in every command on this page.
+
 ```bash
 cd Slides
 TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
@@ -36,6 +41,7 @@ TEXINPUTS=../Preambles:$TEXINPUTS BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -inte
    ```bash
    open Slides/$ARGUMENTS.pdf          # macOS
    # xdg-open Slides/$ARGUMENTS.pdf    # Linux
+   # start Slides/$ARGUMENTS.pdf       # Windows (Git Bash)
    ```
 
 4. **Report results:**

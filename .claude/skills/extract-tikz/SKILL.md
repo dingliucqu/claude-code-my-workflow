@@ -51,6 +51,9 @@ cd Figures/$ARGUMENTS
 ```bash
 TEXINPUTS=../../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode extract_tikz.tex
 ```
+On Windows (Git Bash) use the semicolon form — `TEXINPUTS="../../Preambles;"` — kpathsea
+splits on `;` there, so the colon form names a nonexistent directory and loses the default
+search path.
 
 ### Step 4: Count the number of pages
 ```bash

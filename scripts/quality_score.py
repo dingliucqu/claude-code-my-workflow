@@ -843,7 +843,17 @@ Exit Codes:
             elif suffix == '.r':
                 report = scorer.score_r_script()
             elif suffix == '.tex':
-                report = scorer.score_beamer()
+                # The Beamer rubric is written for lecture slides: overfull hbox, frame
+                # density, \pause, and citations resolved against the repo-root
+                # Bibliography_base.bib. A manuscript .tex outside Slides/ scored by it
+                # is blocked by a slide rubric (-15 per citation not in the template
+                # bib, -10 per long equation line). No manuscript rubric exists yet:
+                # skip it, as an unscored type is skipped — do not fail it.
+                if any(p.lower() == 'slides' for p in filepath.resolve().parts):
+                    report = scorer.score_beamer()
+                else:
+                    print(f"Skipped (no rubric for a .tex outside Slides/): {filepath}")
+                    continue
             else:
                 # No rubric for this type (.md, .py, ...): skipped, not failed, so the
                 # PR checklist's `quality_score.py <changed-files>` still exits 0 when

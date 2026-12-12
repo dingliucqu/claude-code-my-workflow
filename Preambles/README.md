@@ -6,7 +6,7 @@ Shared LaTeX/Beamer preamble for lectures in this project.
 
 ```latex
 \documentclass{beamer}
-\input{header}   % resolves via TEXINPUTS=../Preambles:$TEXINPUTS
+\input{header}   % resolves via TEXINPUTS=../Preambles:$TEXINPUTS (Windows: ../Preambles;)
 
 \title{Your Lecture}
 \author{You}
@@ -24,6 +24,8 @@ Compile with `/compile-latex <file>` — the skill sets `TEXINPUTS` for you. For
 cd Slides
 TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode YourLecture.tex
 ```
+On Windows (Git Bash) use the semicolon form — `TEXINPUTS="../Preambles;"` — kpathsea splits
+on `;` there, so the colon form names a nonexistent directory and loses the default search path.
 
 ## The palette contract
 
